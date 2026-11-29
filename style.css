@@ -160,6 +160,7 @@ img { max-width: 100%; display: block; }
   margin-bottom: 26px;
 }
 .hero-value em { font-style: normal; color: var(--gold); }
+.hero-sub { font-size: clamp(16px, 1.8vw, 19px); line-height: 1.6; color: #d0d5dd; max-width: 620px; margin: 0 auto 30px; }
 .hero-name {
   font-family: var(--f-head); font-weight: 600; font-size: clamp(16px, 2.4vw, 24px);
   letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
@@ -175,6 +176,26 @@ img { max-width: 100%; display: block; }
   background: var(--gold); border-radius: 2px; animation: cue 1.8s infinite var(--ease);
 }
 @keyframes cue { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(12px); } }
+
+/* =========================================================
+   PROOF BAR
+   ========================================================= */
+.proof { border-top: 1px solid var(--line); background: var(--navy-900); padding: clamp(48px, 7vw, 80px) var(--pad); }
+.proof-grid { max-width: var(--max); margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+.proof-item { display: flex; flex-direction: column; gap: 8px; padding: 6px 28px; border-left: 1px solid var(--line); }
+.proof-item:first-child { border-left: 0; padding-left: 0; }
+.proof-num { font-family: var(--f-head); font-weight: 800; font-size: clamp(34px, 4.4vw, 52px); line-height: 1; color: var(--gold); letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.proof-label { font-size: 15px; line-height: 1.5; color: #d0d5dd; }
+.proof-src { font-family: var(--f-mono); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-top: auto; padding-top: 6px; }
+@media (max-width: 960px) {
+  .proof-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 36px; }
+  .proof-item:nth-child(3) { border-left: 0; padding-left: 0; }
+}
+@media (max-width: 520px) {
+  .proof-grid { grid-template-columns: 1fr; row-gap: 28px; }
+  .proof-item { border-left: 0; padding: 0 0 24px; border-bottom: 1px solid var(--line); }
+  .proof-item:last-child { border-bottom: 0; padding-bottom: 0; }
+}
 
 /* =========================================================
    MARQUEE
@@ -362,6 +383,49 @@ img { max-width: 100%; display: block; }
 .cred-note a { color: var(--gold); text-decoration: none; }
 .cred-note a:hover { text-decoration: underline; }
 
+/* certifications */
+.cert-block { margin-top: 56px; }
+.cert-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; margin-bottom: 18px; }
+.cert-head .exp-group { flex: 1 1 260px; margin: 0; }
+.cert-summary { display: flex; flex-wrap: wrap; gap: 8px; }
+.cert-summary span { font-size: 12px; font-weight: 500; color: var(--gold); background: var(--gold-bg); border: 1px solid var(--gold-bd); border-radius: 20px; padding: 4px 12px; }
+.cert-list { list-style: none; display: grid; gap: 20px; }
+.cert-item {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 28px;
+  border: 1px solid #263048; border-radius: 8px; padding: 30px 32px; background: var(--navy-700);
+  transition: border-color .3s, transform .35s var(--ease);
+}
+.cert-item:hover { border-color: var(--gold-bd); }
+.cert-main { min-width: 0; }
+.cert-org { font-family: var(--f-mono); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); }
+.cert-name { font-family: var(--f-head); font-weight: 700; font-size: clamp(20px, 2.2vw, 26px); line-height: 1.2; color: var(--cream); margin: 12px 0 8px; }
+.cert-meta { display: block; font-size: 15px; color: var(--muted); margin-bottom: 2px; }
+.cert-actions { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cert-count { font-size: 12px; font-weight: 500; color: var(--gold); background: var(--gold-bg); border: 1px solid var(--gold-bd); border-radius: 20px; padding: 4px 12px; }
+.cert-verify {
+  display: inline-block; font-size: 12px; font-weight: 500; color: var(--gold); text-decoration: none;
+  background: var(--gold-bg); border: 1px solid var(--gold-bd); border-radius: 20px; padding: 5px 14px; transition: background .25s, color .25s;
+}
+.cert-verify:hover, .cert-verify:focus-visible { background: var(--gold); color: var(--navy-900); }
+.cert-courses { margin-top: 16px; }
+.cert-courses summary { cursor: pointer; font-family: var(--f-mono); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); list-style: none; display: inline-flex; align-items: center; gap: 8px; }
+.cert-courses summary::-webkit-details-marker { display: none; }
+.cert-courses summary::before { content: '+'; color: var(--gold); font-size: 14px; transition: transform .3s var(--ease); }
+.cert-courses[open] summary::before { transform: rotate(45deg); }
+.cert-courses summary:hover { color: var(--cream); }
+.cert-courses ol { margin: 12px 0 2px 18px; display: grid; gap: 6px; }
+.cert-courses li { font-size: 14px; color: #d0d5dd; padding-left: 4px; }
+.cert-courses li::marker { color: var(--gold); font-family: var(--f-mono); font-size: 11px; }
+.cert-logo {
+  align-self: center; width: 132px; height: 132px; border-radius: 8px; background: #ffffff; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(0,0,0,.3);
+  transition: transform .35s var(--ease), box-shadow .35s;
+}
+.cert-logo:hover, .cert-logo:focus-visible { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(0,0,0,.4), 0 0 0 2px var(--gold); }
+.cert-logo img { width: 100%; height: 100%; object-fit: contain; }
+.cert-logo-ub img { width: 80%; height: auto; }
+.cert-logo-um { background: #00274c; }
+
 /* =========================================================
    PROJECTS
    ========================================================= */
@@ -500,6 +564,8 @@ img { max-width: 100%; display: block; }
   .exp-card.is-open { order: 0; }
   .exp-card { min-height: 0; }
   .cred-card { grid-template-columns: 1fr; row-gap: 22px; }
+  .cert-item { grid-template-columns: 1fr; row-gap: 22px; padding: 26px 22px; }
+  .cert-logo { order: -1; justify-self: center; width: 104px; height: 104px; }
   .cred-logo { order: -1; justify-self: center; }
   .exp-sub { text-align: left; }
   .projects-grid { grid-template-columns: repeat(2, 1fr); }
