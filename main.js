@@ -1,9 +1,8 @@
 /* =========================================================
    Adnan Mohammad · Portfolio · main.js
    1. Nav (auto-hide + mobile menu)
-   2. Hero blueprint grid (mouse-reactive)
-   3. Scroll reveals (GSAP ScrollTrigger)
-   4. Statement word-by-word blur reveal
+   2. Hero blueprint grid (mouse glow on desktop)
+   3. Scroll reveals (opacity fade only)
    5. Process line draw
    6. Exploded assembly (Three.js, scroll-scrubbed)
    ========================================================= */
@@ -14,7 +13,8 @@
   var hasGSAP = typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined';
   if (hasGSAP) gsap.registerPlugin(ScrollTrigger);
 
-  document.getElementById('year').textContent = new Date().getFullYear();
+  var yearEl = document.getElementById('year');
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
 
   /* ---------------- 1. NAV ---------------- */
   var nav = document.getElementById('nav');
@@ -40,10 +40,12 @@
     });
   }, { passive: true });
 
-  /* ---------------- 2. HERO BLUEPRINT GRID ---------------- */
-  (function heroGrid() {
-    var canvas = document.getElementById('heroGrid');
-    var hero = document.getElementById('hero');
+  /* ---------------- 2. BLUEPRINT GRID + MOUSE GLOW (header and closing; static on touch / reduced motion) ---------------- */
+  // Used twice: the header (01) and the closing section (08)
+  function blueprintGlow(canvas, hero) {
+    if (!canvas || !hero) return;
+    var canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    var interactive = canHover && !reduceMotion;   // glow follows the mouse only on desktop, never with reduced motion
     var ctx = canvas.getContext('2d');
     var w, h, dpr, mouse = { x: -999, y: -999 }, smooth = { x: -999, y: -999 }, visible = true;
     var GAP = 48;
@@ -54,21 +56,21 @@
       canvas.width = w * dpr; canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    hero.addEventListener('mousemove', function (e) {
+    if (interactive) hero.addEventListener('mousemove', function (e) {
       var r = hero.getBoundingClientRect();
       mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
       if (smooth.x < -900) { smooth.x = mouse.x; smooth.y = mouse.y; }
     });
-    hero.addEventListener('mouseleave', function () { mouse.x = mouse.y = -999; });
+    if (interactive) hero.addEventListener('mouseleave', function () { mouse.x = mouse.y = -999; });
 
     function draw(t) {
-      if (!visible) return requestAnimationFrame(draw);
+      if (!visible) return interactive ? requestAnimationFrame(draw) : null;
       ctx.clearRect(0, 0, w, h);
       if (mouse.x > -900) { smooth.x += (mouse.x - smooth.x) * 0.08; smooth.y += (mouse.y - smooth.y) * 0.08; }
 
       // base grid
       ctx.lineWidth = 1;
-      ctx.strokeStyle = 'rgba(245,166,35,0.025)';
+      ctx.strokeStyle = 'rgba(240,235,224,0.025)';
       ctx.beginPath();
       for (var x = (w / 2) % GAP; x < w; x += GAP) { ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, h); }
       for (var y = 0; y < h; y += GAP) { ctx.moveTo(0, y + .5); ctx.lineTo(w, y + .5); }
@@ -77,13 +79,13 @@
       // spotlight under the cursor
       if (smooth.x > -900) {
         var g = ctx.createRadialGradient(smooth.x, smooth.y, 0, smooth.x, smooth.y, 260);
-        g.addColorStop(0, 'rgba(245,166,35,0.10)');
-        g.addColorStop(1, 'rgba(245,166,35,0)');
+        g.addColorStop(0, 'rgba(240,235,224,0.10)');
+        g.addColorStop(1, 'rgba(240,235,224,0)');
         ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
 
         ctx.save();
         ctx.beginPath(); ctx.arc(smooth.x, smooth.y, 220, 0, Math.PI * 2); ctx.clip();
-        ctx.strokeStyle = 'rgba(245,166,35,0.16)';
+        ctx.strokeStyle = 'rgba(240,235,224,0.16)';
         ctx.beginPath();
         for (x = (w / 2) % GAP; x < w; x += GAP) { ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, h); }
         for (y = 0; y < h; y += GAP) { ctx.moveTo(0, y + .5); ctx.lineTo(w, y + .5); }
@@ -91,106 +93,59 @@
         ctx.restore();
 
         // crosshair coordinates, like a CAD cursor
-        ctx.strokeStyle = 'rgba(245,166,35,0.35)';
+        ctx.strokeStyle = 'rgba(240,235,224,0.35)';
         ctx.beginPath();
         ctx.moveTo(smooth.x - 10, smooth.y + .5); ctx.lineTo(smooth.x + 10, smooth.y + .5);
         ctx.moveTo(smooth.x + .5, smooth.y - 10); ctx.lineTo(smooth.x + .5, smooth.y + 10);
         ctx.stroke();
         ctx.font = '10px JetBrains Mono, monospace';
-        ctx.fillStyle = 'rgba(245,166,35,0.55)';
+        ctx.fillStyle = 'rgba(240,235,224,0.55)';
         ctx.fillText('X ' + (smooth.x / 10).toFixed(1) + '  Y ' + ((h - smooth.y) / 10).toFixed(1), smooth.x + 14, smooth.y - 10);
       }
 
-      // slow scan line
-      if (!reduceMotion) {
-        var sy = ((t || 0) * 0.04) % (h + 200) - 100;
-        var sg = ctx.createLinearGradient(0, sy - 60, 0, sy);
-        sg.addColorStop(0, 'rgba(245,166,35,0)');
-        sg.addColorStop(1, 'rgba(245,166,35,0.05)');
-        ctx.fillStyle = sg; ctx.fillRect(0, sy - 60, w, 60);
-      }
-      requestAnimationFrame(draw);
+      if (interactive) requestAnimationFrame(draw);
     }
 
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }).observe(hero);
     }
     resize();
-    window.addEventListener('resize', resize);
+    window.addEventListener('resize', function () { resize(); if (!interactive) draw(); });
     requestAnimationFrame(draw);
-  })();
+  }
+  blueprintGlow(document.getElementById('heroGrid'), document.getElementById('hero'));
+  blueprintGlow(document.getElementById('contactGrid'), document.getElementById('contact'));
 
-  /* ---------------- 3. SCROLL REVEALS ---------------- */
+  /* ---------------- 3. SCROLL REVEALS (simple opacity fade, no movement, max 300ms) ----------------
+     The H1, hero subtext and hero buttons carry no data-hero, so they are visible on first paint. */
   if (hasGSAP && !reduceMotion) {
-    gsap.from('[data-hero]', { y: 30, opacity: 0, duration: 1.1, stagger: 0.12, ease: 'power3.out', delay: 0.15 });
+    gsap.from('[data-hero]', { opacity: 0, duration: 0.3, ease: 'none', delay: 0.05 });
 
     var reveals = gsap.utils.toArray('[data-reveal]');
-    gsap.set(reveals, { opacity: 0, y: 40 });
+    gsap.set(reveals, { opacity: 0 });
     ScrollTrigger.batch(reveals, {
-      start: 'top 88%',
-      onEnter: function (batch) {
-        gsap.to(batch, { opacity: 1, y: 0, duration: 0.9, stagger: 0.08, ease: 'power3.out', overwrite: true });
-      }
+      start: 'top 92%',
+      onEnter: function (batch) { gsap.to(batch, { opacity: 1, duration: 0.3, ease: 'none', overwrite: true }); }
     });
   }
 
   /* ---------------- 3b. HERO BACKGROUND PARALLAX ---------------- */
   if (hasGSAP && !reduceMotion) {
-    gsap.fromTo('#heroBg', { scale: 1.12, opacity: 0 }, { scale: 1, opacity: 1, duration: 2.2, ease: 'power2.out' });
     gsap.to('#heroBg', { yPercent: 8, ease: 'none',
       scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } });
   }
 
-  /* ---------------- 4. ABOUT ME: WORD-BY-WORD BLUR REVEAL ----------------
-     Each word starts faded + blurred and sharpens as you scroll down.
-     Because it is scrubbed to the scrollbar, scrolling back up fades it out again. */
-  (function blurReveal() {
-    function splitWords(el) {               // wraps each word in a span, keeps <strong> gold styling
-      Array.prototype.slice.call(el.childNodes).forEach(function (node) {
-        if (node.nodeType === 3) {
-          var frag = document.createDocumentFragment();
-          node.textContent.split(/(\s+)/).forEach(function (part) {
-            if (!part) return;
-            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
-            var sp = document.createElement('span'); sp.className = 'w'; sp.textContent = part; frag.appendChild(sp);
-          });
-          node.parentNode.replaceChild(frag, node);
-        } else if (node.nodeType === 1) { splitWords(node); }
-      });
-    }
-    var blocks = document.querySelectorAll('.blur-text');
-    blocks.forEach(splitWords);
-    if (!hasGSAP || reduceMotion) return;
-    blocks.forEach(function (el) {
-      var big = el.classList.contains('about-lead');
-      gsap.fromTo(el.querySelectorAll('.w'),
-        { opacity: 0.06, filter: 'blur(10px)', y: big ? 16 : 8 },
-        { opacity: 1, filter: 'blur(0px)', y: 0, stagger: 0.04, ease: 'none',
-          scrollTrigger: { trigger: el, start: big ? 'top 85%' : 'top 88%', end: big ? 'bottom 55%' : 'bottom 62%', scrub: 1.2 } });
-    });
-  })();
-
-  /* ---------------- 4b. "hello" DRAWS ITSELF (scrubbed to scroll) ---------------- */
-  (function hello() {
-    var t = document.querySelector('#hello text');
-    if (!t || !hasGSAP || reduceMotion) return;
-    gsap.set(t, { strokeDashoffset: 2400, fill: 'rgba(245,166,35,0)' });
-    gsap.timeline({ scrollTrigger: { trigger: '#hello', start: 'top 88%', end: 'top 40%', scrub: 1 } })
-      .to(t, { strokeDashoffset: 0, ease: 'none', duration: 0.8 })
-      .to(t, { fill: 'rgba(245,166,35,1)', ease: 'none', duration: 0.25 }, '-=0.1');
-  })();
-
   /* ---------------- 4c. EXPERIENCE: hover reveal is CSS; click expands ---------------- */
   (function experience() {
-    var cards = Array.prototype.slice.call(document.querySelectorAll('.exp-card'));
+    var cards = Array.prototype.slice.call(document.querySelectorAll('.exp-card'));   // Experience + Education cards
     if (!cards.length) return;
     var hasFlip = hasGSAP && typeof window.Flip !== 'undefined';
     if (hasFlip) gsap.registerPlugin(Flip);
 
     if (hasGSAP && !reduceMotion) {
-      gsap.set(cards, { opacity: 0, y: 30 });
-      ScrollTrigger.batch(cards, { start: 'top 90%', onEnter: function (b) {
-        gsap.to(b, { opacity: 1, y: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out', clearProps: 'transform' });
+      gsap.set(cards, { opacity: 0 });
+      ScrollTrigger.batch(cards, { start: 'top 92%', onEnter: function (b) {
+        gsap.to(b, { opacity: 1, duration: 0.3, ease: 'none' });
       } });
     }
 
@@ -208,8 +163,8 @@
           onComplete: function () { ScrollTrigger.refresh(); } });
         if (opening) {
           gsap.fromTo(card.querySelectorAll('.exp-detail li, .exp-tags'),
-            { opacity: 0, y: 12, filter: 'blur(6px)' },
-            { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.6, stagger: 0.07, delay: 0.3, ease: 'power2.out' });
+            { opacity: 0 },
+            { opacity: 1, duration: 0.2, stagger: 0.03, delay: 0.3, ease: 'none' });
         }
       } else if (hasGSAP) { ScrollTrigger.refresh(); }
       if (opening) {
@@ -219,6 +174,18 @@
         }, 650);
       }
     }
+    // Skills "Proof" links: scroll to the Experience card and open it
+    document.querySelectorAll('a[data-open-card]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        var card = document.getElementById(a.getAttribute('data-open-card'));
+        if (!card) return;
+        e.preventDefault();
+        if (!card.classList.contains('is-open')) toggle(card);
+        else card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        card.focus({ preventScroll: true });
+      });
+    });
+
     cards.forEach(function (card) {
       card.addEventListener('click', function (e) {
         if (e.target.closest('a') || (window.getSelection && String(window.getSelection()).length)) return;
@@ -231,7 +198,8 @@
   })();
 
   /* ---------------- 5. PROCESS LINE ---------------- */
-  if (hasGSAP) {
+  if (!document.querySelector('.process')) { /* page without How I Work */ }
+  else if (hasGSAP && !reduceMotion) {
     var mm = gsap.matchMedia();
     var lineST = { trigger: '.process', start: 'top 75%', end: 'bottom 55%', scrub: true };
     mm.add('(min-width: 761px)', function () { gsap.fromTo('#processLine', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: lineST }); });
@@ -248,6 +216,7 @@
     var barEl = document.getElementById('assemblyBar');
     var bomEl = document.getElementById('bom');
     var bomRows = Array.prototype.slice.call(document.querySelectorAll('#bom tbody tr'));
+    if (!canvas || !stage) return;           // page without the exploded assembly
 
     if (typeof THREE === 'undefined' || !window.WebGLRenderingContext) {
       document.getElementById('assemblyFallback').hidden = false; return;
@@ -443,12 +412,13 @@
     } else { running = true; requestAnimationFrame(loop); }
 
     stage.addEventListener('mousemove', function (e) {
+      if (reduceMotion) return;
       var r = stage.getBoundingClientRect();
       mouseX = (e.clientX - r.left) / r.width * 2 - 1;
     });
 
     // ---- scroll control: pin the stage and scrub progress ----
-    if (hasGSAP) {
+    if (hasGSAP && !reduceMotion) {
       ScrollTrigger.create({
         trigger: '.assembly',
         start: 'top top',
@@ -458,7 +428,7 @@
         onUpdate: function (self) { progress = self.progress; }
       });
     } else {
-      progress = 0.5; // no scroll library: show it exploded
+      progress = 0.5; // reduced motion or no scroll library: show it exploded, static
     }
 
     resize();
