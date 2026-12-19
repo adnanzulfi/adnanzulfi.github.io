@@ -102,7 +102,7 @@ img { max-width: 100%; display: block; }
   font-family: var(--f-head); font-weight: 700; letter-spacing: 0.5px;
   text-decoration: none; font-size: 15px;
 }
-.nav-logo img { width: 54px; height: auto; }
+.nav-logo img { width: 38px; height: 38px; }
 .nav-name span { color: var(--cream); }
 .nav-links { display: flex; gap: 28px; margin-left: auto; }
 .nav-links a {
@@ -952,3 +952,27 @@ h1.section-title { font-size: var(--fs-h1); }
 .headshot-frame::after { bottom: -6px;
   background: linear-gradient(var(--muted), var(--muted)) left bottom / 12px 1px no-repeat, linear-gradient(var(--muted), var(--muted)) left bottom / 1px 12px no-repeat,
               linear-gradient(var(--muted), var(--muted)) right bottom / 12px 1px no-repeat, linear-gradient(var(--muted), var(--muted)) right bottom / 1px 12px no-repeat; }
+
+/* ===== Section labels (SEC 0X · …) hidden Dec 2026. Delete this rule to bring them back. ===== */
+.sheet-label { display: none !important; }
+
+/* ===== Recruiter line: work authorization on its own line ===== */
+.recruiter-line .rl-nowrap { white-space: nowrap; }
+.recruiter-line .rl-auth { display: block; }
+
+/* ===== Nav name + title (Dec 2026): title beside the name, gold divider; stacks on phones ===== */
+.nav-name { display: flex; align-items: center; }
+.nav-name .nav-title {
+  font-family: var(--f-mono, 'JetBrains Mono', monospace); font-weight: 400; font-size: 11px;
+  letter-spacing: 1.6px; color: var(--muted); white-space: nowrap;
+  margin-left: 12px; padding-left: 12px; border-left: 1px solid var(--gold); line-height: 1.3;
+}
+.nav-name .nav-full { white-space: nowrap; }
+@media (min-width: 1081px) and (max-width: 1240px) {
+  .nav-name { flex-direction: column; align-items: flex-start; line-height: 1.2; }
+  .nav-name .nav-title { margin: 4px 0 0; padding: 3px 0 0; border-left: 0; border-top: 1px solid var(--gold); }
+}
+@media (max-width: 760px) {
+  .nav-name { display: flex !important; flex-direction: column; align-items: flex-start; font-size: 13px; line-height: 1.2; }
+  .nav-name .nav-title { font-size: 9.5px; letter-spacing: 1.2px; margin: 4px 0 0; padding: 3px 0 0; border-left: 0; border-top: 1px solid var(--gold); }
+}
