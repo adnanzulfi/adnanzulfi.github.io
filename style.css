@@ -685,7 +685,7 @@ h1 .tbd, h2 .tbd { font-size: .45em; }
    AMENDMENTS 1 & 2: compact Experience / Education / Skills,
    recruiter line, project card role lines (existing tokens only)
    ========================================================= */
-.recruiter-line { margin-top: 18px; font-size: var(--fs-body); color: #d0d5dd; }
+.recruiter-line { margin-top: 18px; font-size: var(--fs-body); color: var(--cream); font-weight: 500; }
 .compact-block { text-align: left; margin-top: clamp(48px, 7vw, 80px); }
 .compact-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
 .compact-title { font-family: var(--f-head); font-weight: 700; font-size: var(--fs-h3); color: var(--cream); margin-bottom: 18px; }
@@ -957,8 +957,13 @@ h1.section-title { font-size: var(--fs-h1); }
 .sheet-label { display: none !important; }
 
 /* ===== Recruiter line: work authorization on its own line ===== */
-.recruiter-line .rl-nowrap { white-space: nowrap; }
-.recruiter-line .rl-auth { display: block; }
+.recruiter-line .rl-group { white-space: nowrap; }
+.recruiter-line .rl-auth { display: flex; align-items: flex-start; }
+.recruiter-line .rl-auth svg { width: 16px; height: 16px; flex-shrink: 0; margin: 4px 6px 0 0; fill: none; stroke: var(--cream); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 600px) {
+  .recruiter-line .rl-sep { display: none; }
+  .recruiter-line .rl-reloc { display: block; }
+}
 
 /* ===== Nav name + title (Dec 2026): title beside the name, gold divider; stacks on phones ===== */
 .nav-name { display: flex; align-items: center; }
